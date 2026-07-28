@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roulette Arisan Online Interactive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- JS Confetti Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .glow-effect {
+            box-shadow: 0 0 25px rgba(168, 85, 247, 0.4);
+        }
+        .glow-button {
+            box-shadow: 0 0 15px rgba(236, 72, 153, 0.6);
+            transition: all 0.3s ease;
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 25px rgba(236, 72, 153, 0.9);
+            transform: translateY(-2px);
+        }
+        .glow-button:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <!-- Header -->
+    <header class="w-full bg-slate-900/60 backdrop-blur-md border-b border-white/10 py-4 px-6 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-pink-500 to-violet-600 p-2.5 rounded-xl text-white shadow-lg">
+                    <i class="fa-solid fa-dharmachakra text-2xl animate-spin-slow"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-purple-300 to-indigo-400">
+                        Arisan Roulette
+                    </h1>
+                    <p class="text-xs text-slate-400">Kocok Arisan Lebih Seru & Transparan</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="audioToggleBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 hover:bg-slate-700 text-xs font-semibold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-volume-high text-emerald-400" id="audioIcon"></i>
+                    <span id="audioText">Suara: ON</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Secret Admin Mode Indicator Banner (Invisible to public unless toggled) -->
+    <div id="secretAdminBanner" class="bg-amber-500/20 border-b border-amber-500/30 px-4 py-2 text-center text-xs text-amber-300 font-semibold hidden transition-all flex flex-wrap items-center justify-center gap-3 z-40">
+        <span><i class="fa-solid fa-user-ninja mr-1"></i> <strong>MODE ADMIN RAHASIA AKTIF</strong> — Klik nama peserta di bawah untuk ubah status Blokir/Bisa Menang</span>
+        <button id="closeAdminBtn" class="bg-amber-500/30 hover:bg-amber-500/50 px-2.5 py-1 rounded-lg text-[11px] text-amber-100 border border-amber-400/40 transition hover:scale-105">Tutup Mode Admin (Alt+S)</button>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: Name Inputs & Controls -->
+        <section class="lg:col-span-4 bg-slate-900/70 border border-white/10 backdrop-blur-md rounded-2xl p-5 shadow-xl flex flex-col gap-5">
+            <div>
+                <h2 class="text-lg font-bold flex items-center gap-2 text-pink-300 mb-1">
+                    <i class="fa-solid fa-users"></i> Daftar Peserta Arisan
+                </h2>
+                <p class="text-xs text-slate-400">Masukkan nama peserta (pisahkan dengan baris baru atau koma).</p>
+            </div>
+
+            <!-- Input Form -->
+            <div class="flex flex-col gap-3">
+                <textarea id="namesInput" rows="5" class="w-full bg-slate-950/80 border border-slate-700 rounded-xl p-3 text-sm focus:outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500 transition resize-none text-slate-100 placeholder-slate-500" placeholder="Contoh:&#10;Budi&#10;Siti&#10;Agus&#10;Dewi&#10;Rina"></textarea>
+                
+                <div class="flex gap-2">
+                    <button id="updateListBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate"></i> Update Roulette
+                    </button>
+                    <button id="shuffleListBtn" title="Acak Posisi Nama" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-semibold py-2.5 px-3 rounded-xl text-sm transition">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    <button id="clearListBtn" title="Hapus Semua" class="bg-slate-800 hover:bg-red-950/50 border border-slate-700 text-red-400 hover:text-red-300 font-semibold py-2.5 px-3 rounded-xl text-sm transition">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Names Counter -->
+            <div class="border-t border-slate-800 pt-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold text-slate-400">Peserta Aktif (<span id="participantCount" class="text-pink-400 font-bold">0</span>)</span>
+                    <button id="presetBtn" class="text-xs text-indigo-400 hover:underline">Isi Contoh Nama</button>
+                </div>
+                
+                <!-- Tag List -->
+                <div id="participantTags" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-1">
+                    <!-- Dynamic Tag Chips inserted here -->
+                </div>
+                <p class="text-[10px] text-slate-500 mt-2 italic flex justify-between items-center">
+                    <span>*Klik tombol X untuk menghapus nama</span>
+                    <span id="adminStatusIndicator" class="text-amber-400 font-semibold hidden"><i class="fa-solid fa-shield-halved"></i> Mode Admin Aktif</span>
+                </p>
+            </div>
+
+            <!-- Winner Log -->
+            <div class="border-t border-slate-800 pt-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-trophy text-amber-400"></i> Riwayat Pemenang
+                    </span>
+                    <button id="clearHistoryBtn" class="text-[11px] text-slate-500 hover:text-slate-300">Reset Log</button>
+                </div>
+                <ul id="winnerHistory" class="space-y-1.5 max-h-36 overflow-y-auto text-xs">
+                    <li class="text-slate-500 italic text-center py-2" id="emptyHistoryMsg">Belum ada pemenang yang terpilih</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Center Column: Roulette Wheel Display -->
+        <section class="lg:col-span-8 bg-slate-900/50 border border-white/10 backdrop-blur-md rounded-2xl p-6 shadow-xl flex flex-col items-center justify-center relative min-h-[500px]">
+            
+            <!-- Dynamic Wheel Wrapper -->
+            <div class="relative flex items-center justify-center my-4">
+                
+                <!-- Pointer/Indicator Arrow -->
+                <div class="absolute -top-4 z-20 flex flex-col items-center filter drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+                    <div class="w-8 h-8 bg-gradient-to-b from-yellow-300 to-amber-500 clip-polygon-triangle transform rotate-180 rounded-sm"></div>
+                    <i class="fa-solid fa-caret-down text-3xl text-amber-400 -mt-3"></i>
+                </div>
+
+                <!-- Canvas Component -->
+                <div class="relative p-3 rounded-full bg-gradient-to-tr from-slate-800 via-slate-900 to-purple-950 border-4 border-slate-700/80 shadow-2xl glow-effect">
+                    <canvas id="rouletteCanvas" width="460" height="460" class="max-w-full h-auto cursor-pointer rounded-full transition-transform duration-100"></canvas>
+                    
+                    <!-- Center Decorative Cap / Spin Button Core -->
+                    <button id="centerSpinBtn" class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-gradient-to-tr from-pink-600 to-purple-600 rounded-full border-4 border-white/80 shadow-2xl flex flex-col items-center justify-center text-white font-extrabold hover:scale-105 active:scale-95 transition z-10">
+                        <span class="text-xs uppercase tracking-wider">Mulai</span>
+                        <i class="fa-solid fa-play text-sm mt-0.5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Big Spin Button Below for Accessibility -->
+            <div class="mt-6 w-full max-w-sm">
+                <button id="spinBtn" class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 text-white font-extrabold text-lg tracking-wide uppercase shadow-lg glow-button flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-arrows-spin text-2xl animate-spin-slow"></i>
+                    <span>KOCOK ARISAN SEKARANG</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Winner Modal Overlay -->
+    <div id="winnerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-gradient-to-b from-slate-900 to-slate-950 border border-pink-500/30 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl transform scale-90 transition-transform duration-300 relative overflow-hidden" id="modalCard">
+            <!-- Background Glow Animation -->
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-pink-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <div class="w-20 h-20 bg-gradient-to-tr from-amber-400 to-yellow-300 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg text-slate-950 text-3xl font-black animate-bounce">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                
+                <h3 class="text-sm font-semibold uppercase tracking-widest text-pink-400 mb-1">Selamat Kepada!</h3>
+                <h2 id="winnerNameDisplay" class="text-3xl md:text-4xl font-extrabold text-white mb-6 bg-clip-text text-transparent bg-gradient-to-r from-yellow-200 via-pink-200 to-purple-200 break-words">
+                    Nama Pemenang
+                </h2>
+
+                <p class="text-xs text-slate-400 mb-6">
+                    Apakah nama ini ingin dihapus dari daftar putaran berikutnya?
+                </p>
+
+                <div class="flex flex-col gap-2.5">
+                    <button id="removeWinnerBtn" class="w-full py-3 px-4 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-500 hover:to-pink-500 text-white text-sm font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-user-minus"></i> Hapus dari Daftar & Lanjut
+                    </button>
+                    <button id="keepWinnerBtn" class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold rounded-xl transition border border-slate-700">
+                        Biarkan di Daftar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default Participant List
+        const DEFAULT_NAMES = ["Budi Santoso", "Siti Rahma", "Agus Wijaya", "Dewi Lestari", "Rina Kurnia", "Ahmad Fauzi", "Maya Putri", "Doni Pratama"];
+
+        // Color Palette for Roulette Slices
+        const PALETTE = [
+            '#ec4899', '#8b5cf6', '#3b82f6', '#10b981', 
+            '#f59e0b', '#ef4444', '#06b6d4', '#6366f1',
+            '#d946ef', '#14b8a6', '#f97316', '#84cc16'
+        ];
+
+        // Application State
+        let names = [...DEFAULT_NAMES];
+        let currentRotation = 0; // In Radians
+        let isSpinning = false;
+        let audioEnabled = true;
+        let winnerHistory = [];
+
+        // Secret Feature State
+        let blacklistedNames = new Set();
+        let secretAdminMode = false;
+
+        // DOM Elements
+        const canvas = document.getElementById('rouletteCanvas');
+        const ctx = canvas.getContext('2d');
+        const namesInput = document.getElementById('namesInput');
+        const updateListBtn = document.getElementById('updateListBtn');
+        const shuffleListBtn = document.getElementById('shuffleListBtn');
+        const clearListBtn = document.getElementById('clearListBtn');
+        const presetBtn = document.getElementById('presetBtn');
+        const spinBtn = document.getElementById('spinBtn');
+        const centerSpinBtn = document.getElementById('centerSpinBtn');
+        const participantCount = document.getElementById('participantCount');
+        const participantTags = document.getElementById('participantTags');
+        const audioToggleBtn = document.getElementById('audioToggleBtn');
+        const audioIcon = document.getElementById('audioIcon');
+        const audioText = document.getElementById('audioText');
+        const winnerModal = document.getElementById('winnerModal');
+        const modalCard = document.getElementById('modalCard');
+        const winnerNameDisplay = document.getElementById('winnerNameDisplay');
+        const removeWinnerBtn = document.getElementById('removeWinnerBtn');
+        const keepWinnerBtn = document.getElementById('keepWinnerBtn');
+        const winnerHistoryEl = document.getElementById('winnerHistory');
+        const emptyHistoryMsg = document.getElementById('emptyHistoryMsg');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const secretAdminBanner = document.getElementById('secretAdminBanner');
+
+        let lastWinner = null;
+
+        // Web Audio API Synthesizer (No external audio files needed)
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound() {
+            if (!audioEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.04);
+                
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {
+                // Audio safety fallbacks
+            }
+        }
+
+        function playVictorySound() {
+            if (!audioEnabled) return;
+            try {
+                initAudio();
+                const notes = [261.63, 329.63, 392.00, 523.25]; // C, E, G, High C
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (idx * 0.12));
+                    
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime + (idx * 0.12));
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (idx * 0.12) + 0.3);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(audioCtx.currentTime + (idx * 0.12));
+                    osc.stop(audioCtx.currentTime + (idx * 0.12) + 0.3);
+                });
+            } catch (e) {}
+        }
+
+        // Canvas Drawing Logic
+        function drawWheel() {
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = width / 2 - 12; // Radius with padding
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (names.length === 0) {
+                // Empty Wheel State
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#334155';
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 16px Poppins';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Tambahkan Nama Peserta', centerX, centerY);
+                return;
+            }
+
+            const sliceAngle = (Math.PI * 2) / names.length;
+
+            names.forEach((name, index) => {
+                const startAngle = currentRotation + (index * sliceAngle);
+                const endAngle = startAngle + sliceAngle;
+                const color = PALETTE[index % PALETTE.length];
+
+                // Draw Slice
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.6)';
+                ctx.stroke();
+
+                // Draw Name Text
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                
+                // Adjust font size dynamically based on participant count
+                let fontSize = 16;
+                if (names.length > 20) fontSize = 10;
+                else if (names.length > 12) fontSize = 12;
+                else if (names.length > 8) fontSize = 14;
+
+                ctx.font = `700 ${fontSize}px Poppins`;
+                
+                // Truncate long strings for clean rendering
+                let displayName = name;
+                if (displayName.length > 16) {
+                    displayName = displayName.substring(0, 14) + '...';
+                }
+                
+                // Shadow for text contrast
+                ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(displayName, radius - 20, 0);
+                ctx.restore();
+            });
+
+            // Outer Metallic Ring Effect
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.lineWidth = 6;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.stroke();
+        }
+
+        let lastPassedSlice = -1;
+
+        function spinWheel() {
+            if (isSpinning) return;
+            if (names.length === 0) {
+                alertCustom('Silakan masukkan minimal 1 nama peserta!');
+                return;
+            }
+
+            initAudio();
+            isSpinning = true;
+            spinBtn.disabled = true;
+            centerSpinBtn.disabled = true;
+            spinBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // --- SECRET FEATURE LOGIC ---
+            // Filter eligible winners (names NOT in blacklist)
+            let eligibleIndices = [];
+            names.forEach((name, idx) => {
+                if (!blacklistedNames.has(name.trim().toLowerCase())) {
+                    eligibleIndices.push(idx);
+                }
+            });
+
+            // Fallback if all participants are blacklisted
+            if (eligibleIndices.length === 0) {
+                eligibleIndices = names.map((_, idx) => idx);
+            }
+
+            // Randomly select one index from eligible candidates
+            const chosenWinnerIdx = eligibleIndices[Math.floor(Math.random() * eligibleIndices.length)];
+            const sliceAngle = (Math.PI * 2) / names.length;
+
+            // Calculate precise target rotation so wheel lands squarely inside the chosenWinnerIdx slice
+            // Wheel pointer is at TOP (1.5 * PI). Slice angle center relative offset:
+            const randomOffsetInSlice = 0.2 + (Math.random() * 0.6); // keep arrow within 20%-80% of slice width
+            const sliceTargetOffset = (chosenWinnerIdx + randomOffsetInSlice) * sliceAngle;
+
+            // Target modulo angle in radians (where pointer at 1.5*PI points to chosen slice)
+            const targetModulo = (Math.PI * 1.5 - sliceTargetOffset) % (Math.PI * 2);
+            const currentModulo = (currentRotation % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            
+            let forwardDelta = ((targetModulo - currentModulo) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            if (forwardDelta < 0.2) forwardDelta += Math.PI * 2; // ensure noticeable final rotation adjustment
+
+            const extraRounds = 5 + Math.floor(Math.random() * 5); // 5 to 9 full spins
+            const totalRotationGoal = currentRotation + (extraRounds * Math.PI * 2) + forwardDelta;
+            
+            const startRotation = currentRotation;
+            const startTime = performance.now();
+            const duration = 4500 + Math.random() * 1000; // ~4.5 - 5.5 seconds
+
+            lastPassedSlice = -1;
+
+            function animateSpin(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Cubic Ease-Out curve for smooth slowing down
+                const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+                const currentProgress = easeOut(progress);
+
+                currentRotation = startRotation + (totalRotationGoal - startRotation) * currentProgress;
+
+                // Play tick sound when passing slice boundaries
+                const normalizedAngle = (2 * Math.PI - (currentRotation % (2 * Math.PI)) + (1.5 * Math.PI)) % (2 * Math.PI);
+                const currentSlice = Math.floor(normalizedAngle / sliceAngle);
+
+                if (currentSlice !== lastPassedSlice) {
+                    playTickSound();
+                    lastPassedSlice = currentSlice;
+                }
+
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateSpin);
+                } else {
+                    // Spin finished
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                    centerSpinBtn.disabled = false;
+                    spinBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    
+                    calculateWinner();
+                }
+            }
+
+            requestAnimationFrame(animateSpin);
+        }
+
+        function calculateWinner() {
+            const sliceAngle = (Math.PI * 2) / names.length;
+            // Pointer is fixed at top (270 degrees or -90 degrees in standard canvas coords)
+            const normalizedAngle = (Math.PI * 2 - (currentRotation % (Math.PI * 2)) + (Math.PI * 1.5)) % (Math.PI * 2);
+            const winnerIndex = Math.floor(normalizedAngle / sliceAngle);
+            
+            const winnerName = names[winnerIndex];
+            lastWinner = winnerName;
+
+            // Trigger Fireworks / Confetti
+            triggerConfetti();
+            playVictorySound();
+
+            // Record to Winner History Log
+            addWinnerToHistory(winnerName);
+
+            // Show Winner Modal Pop-up
+            setTimeout(() => {
+                winnerNameDisplay.textContent = winnerName;
+                openWinnerModal();
+            }, 300);
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function syncInputFromArray() {
+            namesInput.value = names.join('\n');
+            participantCount.textContent = names.length;
+            renderTags();
+            drawWheel();
+        }
+
+        function syncArrayFromInput() {
+            const rawText = namesInput.value;
+            const parsedLines = rawText.split(/[\n,]+/).map(n => n.trim()).filter(n => n.length > 0);
+            
+            names = [...parsedLines];
+
+            // Hapus nama terblokir yang sudah dihapus dari daftar
+            const currentNamesSet = new Set(names.map(n => n.toLowerCase()));
+            blacklistedNames.forEach(nameLower => {
+                if (!currentNamesSet.has(nameLower)) {
+                    blacklistedNames.delete(nameLower);
+                }
+            });
+
+            participantCount.textContent = names.length;
+            renderTags();
+            drawWheel();
+        }
+
+        function renderTags() {
+            participantTags.innerHTML = '';
+            const adminIndicator = document.getElementById('adminStatusIndicator');
+            if (adminIndicator) {
+                if (secretAdminMode) {
+                    adminIndicator.classList.remove('hidden');
+                } else {
+                    adminIndicator.classList.add('hidden');
+                }
+            }
+
+            names.forEach((name, index) => {
+                const isBlocked = blacklistedNames.has(name.toLowerCase());
+                const tag = document.createElement('div');
+                
+                if (secretAdminMode) {
+                    // MODE ADMIN RAHASIA: Tampilan jelas untuk atur siapa yang diblokir
+                    let tagClass = 'px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 shadow-sm select-none cursor-pointer border transition ';
+                    if (isBlocked) {
+                        tagClass += 'bg-red-950/90 border-red-500 text-red-200 hover:bg-red-900';
+                    } else {
+                        tagClass += 'bg-emerald-950/90 border-emerald-500 text-emerald-200 hover:bg-emerald-900';
+                    }
+                    tag.className = tagClass;
+
+                    const statusBadge = isBlocked 
+                        ? `<span class="bg-red-600 text-white px-1.5 py-0.5 text-[10px] rounded font-bold flex items-center gap-1"><i class="fa-solid fa-lock text-[9px]"></i> DIBLOKIR</span>`
+                        : `<span class="bg-emerald-600 text-white px-1.5 py-0.5 text-[10px] rounded font-bold flex items-center gap-1"><i class="fa-solid fa-check text-[9px]"></i> BISA MENANG</span>`;
+
+                    tag.innerHTML = `
+                        <span>${escapeHtml(name)}</span>
+                        ${statusBadge}
+                        <button onclick="event.stopPropagation(); removeNameAtIndex(${index})" class="text-slate-400 hover:text-white transition ml-1" title="Hapus Peserta">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    `;
+
+                    // Klik tag saat di Mode Admin untuk merubah status blokir
+                    tag.addEventListener('click', () => {
+                        toggleBlacklistName(name);
+                    });
+
+                } else {
+                    // MODE NORMAL: Tampilan 100% Polos & Bersih tanpa indikator rahasia apapun
+                    tag.className = 'px-2.5 py-1 bg-slate-800 border border-slate-700/80 rounded-lg text-xs font-medium text-slate-200 flex items-center gap-1.5 shadow-sm select-none';
+                    tag.innerHTML = `
+                        <span>${escapeHtml(name)}</span>
+                        <button onclick="event.stopPropagation(); removeNameAtIndex(${index})" class="text-slate-400 hover:text-red-400 transition ml-0.5">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    `;
+                }
+
+                participantTags.appendChild(tag);
+            });
+        }
+
+        function toggleBlacklistName(name) {
+            const lower = name.toLowerCase();
+            if (blacklistedNames.has(lower)) {
+                blacklistedNames.delete(lower);
+            } else {
+                blacklistedNames.add(lower);
+            }
+            renderTags();
+        }
+
+        function toggleSecretAdminMode() {
+            secretAdminMode = !secretAdminMode;
+            if (secretAdminMode) {
+                secretAdminBanner.classList.remove('hidden');
+            } else {
+                secretAdminBanner.classList.add('hidden');
+            }
+            renderTags();
+        }
+
+        // Global Keydown Shortcut (Alt + S to toggle Secret Admin Mode)
+        window.addEventListener('keydown', (e) => {
+            if (e.altKey && (e.key === 's' || e.key === 'S')) {
+                e.preventDefault();
+                toggleSecretAdminMode();
+            }
+        });
+
+        const closeAdminBtn = document.getElementById('closeAdminBtn');
+        if (closeAdminBtn) {
+            closeAdminBtn.addEventListener('click', () => {
+                toggleSecretAdminMode();
+            });
+        }
+
+        window.removeNameAtIndex = function(index) {
+            if (isSpinning) return;
+            const removed = names.splice(index, 1);
+            if (removed.length > 0) {
+                blacklistedNames.delete(removed[0].toLowerCase());
+            }
+            syncInputFromArray();
+        };
+
+        function addWinnerToHistory(name) {
+            winnerHistory.unshift({
+                name: name,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            renderHistory();
+        }
+
+        function renderHistory() {
+            if (winnerHistory.length === 0) {
+                winnerHistoryEl.innerHTML = '<li class="text-slate-500 italic text-center py-2" id="emptyHistoryMsg">Belum ada pemenang yang terpilih</li>';
+                return;
+            }
+
+            winnerHistoryEl.innerHTML = winnerHistory.map((item, idx) => `
+                <li class="bg-slate-800/80 border border-slate-700/60 rounded-lg px-3 py-1.5 flex justify-between items-center animate-fade-in">
+                    <span class="font-semibold text-pink-300">#${winnerHistory.length - idx}. ${escapeHtml(item.name)}</span>
+                    <span class="text-[10px] text-slate-400">${item.time}</span>
+                </li>
+            `).join('');
+        }
+
+        // Custom Notification Message Box (replaces browser default alert)
+        function alertCustom(message) {
+            const msgBox = document.createElement('div');
+            msgBox.className = 'fixed top-5 right-5 bg-pink-600 text-white font-semibold py-3 px-5 rounded-xl shadow-2xl z-50 transition transform translate-y-0 opacity-100 flex items-center gap-2';
+            msgBox.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> <span>${escapeHtml(message)}</span>`;
+            document.body.appendChild(msgBox);
+            setTimeout(() => {
+                msgBox.style.opacity = '0';
+                msgBox.style.transform = 'translateY(-10px)';
+                setTimeout(() => msgBox.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.innerText = text;
+            return div.innerHTML;
+        }
+
+        // Modal Controls
+        function openWinnerModal() {
+            winnerModal.classList.remove('hidden');
+            setTimeout(() => {
+                winnerModal.classList.remove('opacity-0');
+                modalCard.classList.remove('scale-90');
+                modalCard.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeWinnerModal() {
+            winnerModal.classList.add('opacity-0');
+            modalCard.classList.remove('scale-100');
+            modalCard.classList.add('scale-90');
+            setTimeout(() => {
+                winnerModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Event Listeners
+        spinBtn.addEventListener('click', spinWheel);
+        centerSpinBtn.addEventListener('click', spinWheel);
+
+        updateListBtn.addEventListener('click', () => {
+            syncArrayFromInput();
+            alertCustom('Daftar peserta arisan diperbarui!');
+        });
+
+        shuffleListBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            names.sort(() => Math.random() - 0.5);
+            syncInputFromArray();
+            alertCustom('Urutan posisi nama diacak!');
+        });
+
+        clearListBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            names = [];
+            syncInputFromArray();
+        });
+
+        presetBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            names = [...DEFAULT_NAMES];
+            syncInputFromArray();
+        });
+
+        audioToggleBtn.addEventListener('click', () => {
+            audioEnabled = !audioEnabled;
+            if (audioEnabled) {
+                audioIcon.className = 'fa-solid fa-volume-high text-emerald-400';
+                audioText.textContent = 'Suara: ON';
+            } else {
+                audioIcon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                audioText.textContent = 'Suara: OFF';
+            }
+        });
+
+        // Modal Action Buttons
+        removeWinnerBtn.addEventListener('click', () => {
+            if (lastWinner) {
+                names = names.filter(n => n !== lastWinner);
+                syncInputFromArray();
+            }
+            closeWinnerModal();
+        });
+
+        keepWinnerBtn.addEventListener('click', () => {
+            closeWinnerModal();
+        });
+
+        clearHistoryBtn.addEventListener('click', () => {
+            winnerHistory = [];
+            renderHistory();
+        });
+
+        // Responsive canvas adjustment on window resize
+        window.addEventListener('resize', () => {
+            drawWheel();
+        });
+
+        // Initialize state on page load
+        window.onload = function() {
+            syncInputFromArray();
+            drawWheel();
+        };
+    </script>
+</body>
+</html>
